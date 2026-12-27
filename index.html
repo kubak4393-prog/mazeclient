@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maze Client</title>
+<meta name="description" content="Maze Client – darmowy klient PvP do Minecrafta 1.21.4–26.3. Bez konta na stronie, launcher na Discordzie.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0d;
+    --surface: #111114;
+    --raised: #1a1a1e;
+    --line: rgba(255,255,255,.09);
+    --line-strong: rgba(255,255,255,.2);
+    --text: #f4f4f5;
+    --muted: #a5a5ae;
+    --dim: #85858f;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --gap-section: clamp(80px, 10vw, 136px);
+    --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  }
+
+  /* ===== podstawa ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  body { background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  body.lp-open { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  ul, ol { list-style: none; }
+  img, svg, video { display: block; max-width: 100%; }
+  svg { flex: none; }
+  ::selection { background: #fff; color: #000; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+
+  h1, h2 { font-stretch: 112%; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+  h1 { font-size: clamp(42px, 7.4vw, 92px); line-height: 1; }
+  h2 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.08; }
+  h3 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.005em; }
+
+  .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .link { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: text-decoration-color .2s; }
+  .link:hover { text-decoration-color: currentColor; }
+  .nb { white-space: nowrap; }
+  .icon { width: 22px; height: 22px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 24px; border: 1px solid transparent; border-radius: var(--radius-sm); font-weight: 600; line-height: 1.2; transition: background .2s, border-color .2s; }
+  .btn svg { width: 20px; height: 20px; }
+  .btn-main { background: #fff; color: #0b0b0d; }
+  .btn-main:hover { background: #dcdce0; }
+  .btn-line { border-color: var(--line-strong); }
+  .btn-line:hover { background: rgba(255,255,255,.06); }
+  .btn-sm { min-height: 40px; padding: 0 16px; font-size: 14.5px; }
+
+  /* ===== góra strony ===== */
+  .topbar { padding: 9px 20px; background: var(--surface); color: var(--muted); font-size: 14px; line-height: 1.45; text-align: center; }
+  .topbar a { color: var(--text); }
+
+  nav { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 66px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 700; font-stretch: 112%; white-space: nowrap; }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  .nav-links { display: flex; gap: 30px; margin-inline: auto; font-size: 15px; color: var(--muted); }
+  .nav-links a { transition: color .2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); }
+  .menu-btn { display: none; width: 44px; height: 44px; place-items: center; border-radius: var(--radius-sm); }
+
+  .hero { position: relative; overflow: hidden; padding: clamp(72px, 10vw, 132px) 0 0; }
+  .hero-mark { position: absolute; top: 0; right: max(-150px, calc(50vw - 790px)); height: 100%; width: auto; fill: #121215; }
+  .hero .wrap { position: relative; }
+  .lead { max-width: 60ch; margin-top: 26px; color: var(--muted); font-size: clamp(17px, 1.6vw, 19px); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .hero-facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 30px; color: var(--dim); font-size: 14.5px; }
+
+  /* ===== sekcje ===== */
+  main > section { padding-top: var(--gap-section); }
+  .head { max-width: 640px; margin-bottom: clamp(32px, 4vw, 52px); }
+  .head p, .side p { margin-top: 18px; color: var(--muted); font-size: 17px; }
+
+  /* filmy */
+  .videos-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 40px; margin-bottom: 22px; }
+  .videos-head h3 { font-size: 22px; }
+  .videos-head p { max-width: 48ch; color: var(--muted); font-size: 15px; }
+  .videos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border-radius: var(--radius); }
+  .screen video { width: 100%; height: 100%; object-fit: cover; }
+  .play { position: absolute; inset: 0; width: 100%; display: grid; place-items: center; background: rgba(0,0,0,.28); transition: background .2s; }
+  .play:hover { background: rgba(0,0,0,.12); }
+  .play:focus-visible { outline-offset: -4px; border-radius: var(--radius); }
+  .play span { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: #fff; color: #0b0b0d; }
+  .play svg { width: 24px; height: 24px; margin-left: 3px; }
+  .player.playing .play { visibility: hidden; }
+  .player.playing video { object-fit: contain; }
+  .player figcaption { margin-top: 12px; font-weight: 600; }
+  .player small { display: block; color: var(--muted); font-size: 14.5px; font-weight: 400; }
+  .video-err { position: absolute; inset: 0; z-index: 1; display: none; place-items: center; padding: 20px; background: #000; color: var(--muted); font-size: 14.5px; text-align: center; }
+  .player.err .video-err { display: grid; }
+
+  /* funkcje */
+  .hud-card { display: grid; grid-template-columns: 1fr 1.35fr; align-items: center; gap: 40px; margin-top: 56px; padding: 36px; }
+  .feature .icon { margin-bottom: 16px; }
+  .feature p { margin-top: 8px; color: var(--muted); font-size: 15.5px; }
+  .hud-card h3 { font-size: 24px; }
+  .hud-card p { font-size: 16px; }
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 32px; padding: 48px 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pair .card { padding: 32px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .tags li { padding: 5px 11px; border-radius: 7px; background: var(--raised); color: #d3d3d8; font-size: 14px; }
+
+  /* podgląd HUD-a */
+  .hud-demo { position: relative; height: 280px; overflow: hidden; container-type: inline-size; border-radius: 10px; background: linear-gradient(#23344a, #5a7c99 56%); color: #fff; font: 600 13px/1.25 Consolas, "Courier New", monospace; }
+  .hills { position: absolute; left: 0; right: -160px; bottom: 0; height: 46%; background: repeating-linear-gradient(90deg, #3e5b2d 0 40px, #446431 40px 80px); animation: walk 7s linear infinite; }
+  .hills::before { content: ""; position: absolute; inset: -14px 0 auto; height: 14px; background: repeating-linear-gradient(90deg, transparent 0 100px, #355126 100px 160px); }
+  .cloud { position: absolute; top: 16%; left: 100%; width: 90px; height: 16px; background: rgba(255,255,255,.7); animation: cloud 24s linear -8s infinite; }
+  .cloud.c2 { top: 30%; width: 60px; animation-duration: 34s; animation-delay: -24s; }
+  .hud-demo:not(.on) * { animation-play-state: paused; }
+  @keyframes walk { to { transform: translateX(-160px); } }
+  @keyframes cloud { to { transform: translateX(calc(-100cqw - 100px)); } }
+  .hud { position: absolute; text-shadow: 1px 1px 0 #000; }
+  .hud-tl { top: 12px; left: 12px; }
+  .hud-tl div { width: max-content; margin-bottom: 4px; padding: 4px 8px; background: rgba(0,0,0,.45); }
+  .keys { bottom: 12px; left: 12px; display: grid; grid-template-columns: repeat(3, 30px); gap: 3px; }
+  .key { display: grid; place-items: center; height: 30px; background: rgba(0,0,0,.45); }
+  .key.on { background: rgba(255,255,255,.88); color: #000; text-shadow: none; }
+  .key.w { grid-column: 2; }
+  .key.a { grid-column: 1; }
+  .key.wide { grid-column: span 3; height: 12px; }
+  .target { right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; width: 176px; padding: 8px; background: rgba(0,0,0,.55); }
+  .target > div:last-child { flex: 1; }
+  .target span { opacity: .75; }
+  .face { width: 34px; height: 34px; flex: none; background: #8a6a4a; }
+  .face.hit { animation: hit .3s; }
+  @keyframes hit { 0%, 60% { background: #d8453f; } }
+  .hp { height: 5px; margin-top: 5px; background: rgba(255,255,255,.2); }
+  .hp i { display: block; width: 80%; height: 100%; background: #7ce38b; transition: width .3s, background .3s; }
+  .cross { position: absolute; left: 50%; top: 45%; width: 18px; height: 18px; transform: translate(-50%, -50%); }
+  .cross::before, .cross::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 0 1px #000; }
+  .cross::before { left: 8px; width: 2px; height: 18px; }
+  .cross::after { top: 8px; width: 18px; height: 2px; }
+  .cross.on::before, .cross.on::after { background: #ff6b6b; }
+
+  /* logowanie */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 7vw, 96px); align-items: center; }
+  .checks { display: grid; gap: 18px; margin-top: 32px; }
+  .checks li { display: flex; gap: 14px; color: var(--muted); }
+  .checks svg { width: 20px; height: 20px; margin-top: 3px; color: var(--text); }
+  .checks b { display: block; color: var(--text); font-weight: 600; }
+  .mode { display: flex; gap: 18px; padding: 30px; }
+  .mode + .mode { border-top: 1px solid var(--line); }
+  .mode .icon { margin-top: 2px; }
+  .mode h3 { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+  .mode h3 span { color: var(--dim); font-size: 14.5px; font-weight: 400; }
+  .mode p { margin-top: 6px; color: var(--muted); font-size: 15.5px; }
+
+  /* kroki */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; counter-reset: s; }
+  .steps li { counter-increment: s; padding-top: 22px; border-top: 1px solid var(--line-strong); }
+  .steps li::before { content: counter(s); display: block; margin-bottom: 22px; font-size: 34px; font-weight: 600; font-stretch: 112%; line-height: 1; }
+  .steps p { margin-top: 8px; color: var(--muted); font-size: 15.5px; }
+  .steps a { color: var(--text); }
+
+  /* wersje */
+  .versions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px; align-items: center; }
+  .range { font-size: clamp(34px, 4.4vw, 50px); font-weight: 700; font-stretch: 112%; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
+  .versions .sub { margin-top: 8px; color: var(--muted); }
+  .vgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; background: #232326; }
+  .vgrid li { display: flex; flex-direction: column; justify-content: center; min-height: 104px; padding: 14px 20px; background: var(--surface); font-size: 19px; font-weight: 600; line-height: 1.3; }
+  .vgrid small { color: var(--dim); font-size: 13.5px; font-weight: 400; }
+
+  /* pytania */
+  .faq { display: grid; grid-template-columns: 1fr 2fr; gap: 28px 40px; align-items: start; }
+  details { border-top: 1px solid var(--line); interpolate-size: allow-keywords; }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  details::details-content { height: 0; overflow: clip; transition: height .25s ease, content-visibility .25s allow-discrete; }
+  details[open]::details-content { height: auto; }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font-size: 17px; font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; width: 9px; height: 9px; flex: none; margin: -4px 4px 0 0; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; }
+  details[open] summary::after { transform: translateY(4px) rotate(225deg); }
+  details p { max-width: 66ch; padding-bottom: 22px; color: var(--muted); }
+  details a { color: var(--text); }
+
+  /* zaproszenie + stopka */
+  .cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 32px 60px; padding: clamp(32px, 5vw, 60px); }
+  .cta div { max-width: 440px; }
+  .cta p { margin-bottom: 24px; color: var(--muted); font-size: 17px; }
+  .cta small { display: block; margin-top: 14px; color: var(--dim); font-size: 14.5px; }
+
+  footer { margin-top: var(--gap-section); padding: 56px 0 36px; border-top: 1px solid var(--line); font-size: 15px; }
+  .foot { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
+  .foot p { max-width: 340px; margin-top: 16px; color: var(--muted); }
+  .foot h4 { margin-bottom: 12px; font-size: 15px; font-weight: 600; }
+  .foot li a { display: inline-block; padding: 4px 0; color: var(--muted); transition: color .2s; }
+  .foot li a:hover { color: var(--text); }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 48px; color: var(--dim); font-size: 14px; }
+
+  /* ===== regulamin (panel otwierany przez #regulamin) ===== */
+  .lp { position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); visibility: hidden; }
+  .lp.open { visibility: visible; }
+  .lp-bar { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .lp-close svg { width: 17px; height: 17px; }
+  .lp-head { padding-top: clamp(48px, 7vw, 84px); }
+  .lp-head h2 { font-size: clamp(38px, 6vw, 64px); }
+  .lp-head p { max-width: 60ch; margin-top: 18px; color: var(--muted); font-size: 17px; }
+  .lp-meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px; color: var(--dim); font-size: 15px; }
+  .lp-meta b { color: var(--text); font-weight: 600; }
+  .lp-layout { display: grid; grid-template-columns: 240px minmax(0, 720px); gap: 72px; align-items: start; padding: 56px 0 100px; }
+  .lp-toc { position: sticky; top: 96px; }
+  .lp-toc .lbl { margin-bottom: 10px; font-size: 15px; font-weight: 600; }
+  .lp-toc button { display: flex; gap: 10px; width: 100%; padding: 5px 0; color: var(--dim); font-size: 14.5px; text-align: left; transition: color .2s; }
+  .lp-toc i { min-width: 20px; font-style: normal; font-variant-numeric: tabular-nums; }
+  .lp-toc button:hover, .lp-toc button.active { color: var(--text); }
+  .lp-sum { margin-bottom: 48px; padding: 28px 30px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .lp-sum h3 { margin-bottom: 12px; }
+  .lp-sum ul { display: grid; gap: 8px; padding-left: 18px; list-style: disc; }
+  .lp-sum li::marker { color: var(--dim); }
+  .lp-art section { padding-bottom: 44px; }
+  .lp-art section h3 { display: flex; gap: 12px; margin-bottom: 14px; font-size: 22px; }
+  .lp-art .n { color: var(--dim); font-variant-numeric: tabular-nums; }
+  .lp-art ol { display: grid; gap: 12px; counter-reset: p; }
+  .lp-art ol > li { counter-increment: p; display: grid; grid-template-columns: 30px minmax(0, 1fr); color: #c9c9cf; }
+  .lp-art ol > li::before { content: counter(p) "."; color: var(--dim); }
+  .lp-art ul.sub { display: grid; gap: 6px; margin-top: 8px; padding-left: 18px; list-style: disc; }
+  .lp-art ul.sub li::marker { color: var(--dim); }
+  .lp-art b { color: var(--text); font-weight: 600; }
+  .lp-art a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* delikatne wejście sekcji (klasę .wait dodaje JS tylko elementom poniżej ekranu) */
+  .reveal { transition: opacity .4s ease, transform .4s ease; }
+  .reveal.wait { opacity: 0; transform: translateY(12px); }
+
+  /* ===== mniejsze ekrany ===== */
+  @media (max-width: 960px) {
+    .hud-card { grid-template-columns: 1fr; gap: 28px; }
+    .features, .steps { grid-template-columns: 1fr 1fr; }
+    .split, .versions, .faq { grid-template-columns: 1fr; }
+    .lp-layout { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; }
+    .lp-toc { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 20px; }
+    .lp-toc .lbl { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .menu-btn { display: grid; margin-right: -10px; }
+    .bar .btn-main { margin-left: auto; }
+    .nav-links { display: none; position: absolute; inset: 100% 0 auto; padding: 8px 20px 16px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 17px; }
+    .nav-links.open { display: grid; gap: 0; }
+    .nav-links a { padding: 12px 0; color: var(--text); }
+    .hero-mark { display: none; }
+    .hero-cta .btn, .cta .btn { width: 100%; }
+    .videos, .pair { grid-template-columns: 1fr; }
+    .hud-card, .pair .card, .mode { padding: 24px 20px; }
+    .hud-card { margin-top: 44px; }
+    .hud-demo { height: 230px; font-size: 12px; }
+    .target { width: 156px; }
+    .vgrid { grid-template-columns: 1fr 1fr; }
+    .vgrid li { min-height: 84px; }
+    .foot { grid-template-columns: 1fr 1fr; }
+    .foot > div:first-child { grid-column: 1 / -1; }
+    .foot li a { padding: 8px 0; }
+    .lp-sum { padding: 22px 20px; }
+    .lp-toc button { padding: 9px 0; }
+  }
+  @media (max-width: 520px) {
+    .features, .steps { grid-template-columns: 1fr; }
+    .features { gap: 32px; }
+  }
+  @media (max-width: 370px) { .bar .btn-main { display: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after, ::details-content { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="page">
+<div class="topbar">Launcher Maze Client jest dostępny tylko na naszym Discordzie — <a class="link" href="https://discord.gg/mazeclient" target="_blank" rel="noopener">dołącz tutaj</a></div>
+
+<nav aria-label="Główna">
+  <div class="wrap bar">
+    <a href="#" class="brand"><img src="logo.png" alt="" width="34" height="34">Maze Client</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#funkcje">Funkcje</a>
+      <a href="#logowanie">Logowanie</a>
+      <a href="#start">Jak zacząć</a>
+      <a href="#wersje">Wersje</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener" class="btn btn-main btn-sm">Pobierz</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 17h18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero">
+  <svg class="hero-mark" viewBox="163 213 698 597" aria-hidden="true"><path d="M163 213h156v194L163 558zM163 600 564 213h297L708 361h-70L163 810zM570 468l115 112H479l167 170h141l62 60H532L381 650z"/></svg>
+  <div class="wrap">
+    <h1 aria-label="Graj płynniej z Maze Client"><span aria-hidden="true">Graj <span id="word">płynniej</span><br>z Maze Client</span></h1>
+    <p class="lead">Klient PvP do Minecrafta z własnym <span class="nb">HUD-em</span>, celownikiem, zoomem, free lookiem i wizualami. Bierzesz launcher z Discorda i grasz — możesz zalogować się kontem Microsoft albo wejść jako gość.</p>
+    <div class="hero-cta">
+      <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener" class="btn btn-main">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.85a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.520.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.870-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.550-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.160-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
+        Pobierz launcher z Discorda
+      </a>
+      <a href="#funkcje" class="btn btn-line">Zobacz w akcji</a>
+    </div>
+    <ul class="hero-facts">
+      <li>Za darmo, bez konta na stronie</li>
+      <li>Logowanie opcjonalne</li>
+      <li>Minecraft 1.21.4 – 26.3</li>
+      <li>Polski interfejs</li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <!-- FUNKCJE -->
+  <section id="funkcje">
+    <div class="wrap">
+      <div class="head reveal">
+        <h2>Wszystko, czego potrzebujesz w PvP</h2>
+        <p>Każdy moduł włączasz jednym kliknięciem i ustawiasz pod siebie: kolory, wielkość, pozycję na ekranie i dziesiątki opcji.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="videos-head">
+          <h3>Maze Client w prawdziwej grze</h3>
+          <p>Obejrzyj filmy prosto tutaj — nie musisz nigdzie przechodzić. Kliknij film, żeby go odtworzyć.</p>
+        </div>
+        <div class="videos">
+          <figure class="player">
+            <div class="screen">
+              <video src="videos/timeline.mp4" poster="videos/timeline-poster.jpg" preload="none" playsinline></video>
+              <div class="video-err">Nie udało się wczytać filmu. Sprawdź, czy folder „videos” leży obok index.html.</div>
+              <button class="play" aria-label="Odtwórz film: Maze Client w grze"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+            </div>
+            <figcaption>Maze Client w grze<small>Rozgrywka z HUD-em i wizualami</small></figcaption>
+          </figure>
+          <figure class="player">
+            <div class="screen">
+              <video src="videos/visuals.mp4#t=0.8" preload="metadata" playsinline></video>
+              <div class="video-err">Nie udało się wczytać filmu. Sprawdź, czy folder „videos” leży obok index.html.</div>
+              <button class="play" aria-label="Odtwórz film: Visuals i napisy Spotify"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+            </div>
+            <figcaption>Visuals + napisy Spotify<small>Wizuale i muzyka w grze</small></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="card hud-card feature reveal">
+        <div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="1"/><path d="M7 21h10"/></svg>
+          <h3>Edytowalny HUD</h3>
+          <p>FPS, CPS, ping, koordynaty, zegar, prędkość, efekty mikstur, status zbroi i licznik przedmiotów PvP. Przeciągasz w edytorze tam, gdzie chcesz.</p>
+        </div>
+        <div class="hud-demo" id="hud" aria-hidden="true">
+          <div class="cloud"></div><div class="cloud c2"></div><div class="hills"></div>
+          <div class="hud hud-tl">
+            <div id="hFps">240 FPS</div>
+            <div id="hCps">9 | 3 CPS</div>
+            <div>24 ms</div>
+            <div id="hCombo">Combo: 0</div>
+          </div>
+          <div class="cross" id="hCross"></div>
+          <div class="hud keys">
+            <div class="key w" data-k="w">W</div>
+            <div class="key a" data-k="a">A</div><div class="key" data-k="s">S</div><div class="key" data-k="d">D</div>
+            <div class="key wide" data-k="space"></div>
+          </div>
+          <div class="hud target">
+            <div class="face" id="hHead"></div>
+            <div>Przeciwnik<br><span id="hReach">2.87 bl.</span><div class="hp"><i id="hHp"></i></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="features reveal">
+        <div class="feature">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+          <h3>Własny celownik</h3>
+          <p>Krzyżyk, kropka, litera T albo kwadrat. Zmienia kolor, gdy celujesz w gracza, i pokazuje odnowienie ataku.</p>
+        </div>
+        <div class="feature">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M11 8v6M8 11h6"/></svg>
+          <h3>Zoom</h3>
+          <p>Przytrzymaj C i przybliż widok do 10×. Kółkiem myszy regulujesz siłę przybliżenia.</p>
+        </div>
+        <div class="feature">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <h3>Free look</h3>
+          <p>Rozglądaj się dookoła bez obracania postaci. Tryb przytrzymania albo przełączania.</p>
+        </div>
+        <div class="feature">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M9 5h10v10"/></svg>
+          <h3>View model</h3>
+          <p>Ustaw pozycję, obrót i wielkość miecza w ręce — także na żywo, łapiąc go myszką.</p>
+        </div>
+      </div>
+
+      <div class="pair reveal">
+        <div class="card feature">
+          <h3>Wizuale PvP</h3>
+          <p>Zmień wygląd walki tak, żeby wszystko było lepiej widać.</p>
+          <ul class="tags"><li>Motion blur</li><li>Kolor hita</li><li>Tęczowy hit</li><li>Niski ogień</li><li>Bez trzęsienia kamery</li><li>Animacja uderzenia</li><li>Proporcje 4:3</li></ul>
+        </div>
+        <div class="card feature">
+          <h3>Gracze i Maze</h3>
+          <p>Znaczek Maze przy nicku innych graczy klienta, znajomi na zielono, ping w ms w Tabie.</p>
+          <ul class="tags"><li>Znaczek Maze</li><li>Kolor nicków</li><li>Swój nick w F5</li><li>Lista graczy</li><li>Pełna jasność</li><li>Toggle sprint</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGOWANIE -->
+  <section id="logowanie">
+    <div class="wrap split reveal">
+      <div class="side">
+        <h2>Logujesz się, kiedy chcesz.</h2>
+        <p>Na stronie nie ma żadnych kont ani haseł. W launcherze możesz zalogować się kontem Microsoft — ale nie musisz.</p>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><div><b>Bez rejestracji na stronie</b>Nie podajesz maila ani hasła.</div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><div><b>Logowanie tylko przez Microsoft</b>Bezpieczne okno Microsoftu — launcher nie widzi Twojego hasła.</div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><div><b>Zalogujesz się później</b>Możesz zacząć jako gość i dodać konto w każdej chwili, także w grze.</div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="mode">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>
+          <div><h3>Konto Microsoft <span>Opcjonalne</span></h3><p>Pełny dostęp: gra online na serwerach premium, Twój skin i znajomi.</p></div>
+        </div>
+        <div class="mode">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>
+          <div><h3>Tryb gościa <span>Bez logowania</span></h3><p>Odpalasz od razu: mody, wizuale, muzyka i ranking. Konto dodasz, kiedy zechcesz.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JAK ZACZĄĆ -->
+  <section id="start">
+    <div class="wrap reveal">
+      <div class="head">
+        <h2>Gotowe w 4 krokach</h2>
+        <p>Cała instalacja zajmuje kilka minut. Nie musisz ręcznie wrzucać modów ani instalować Fabrica.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Dołącz na Discord</h3><p>Wejdź na <a class="link" href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>.</p></li>
+        <li><h3>Pobierz launcher</h3><p>Znajdziesz go na kanale z pobieraniem na serwerze.</p></li>
+        <li><h3>Konto albo gość</h3><p>Zaloguj się przez Microsoft albo kliknij „Kontynuuj jako gość”.</p></li>
+        <li><h3>Graj</h3><p>Wybierz wersję i kliknij Graj. Menu klienta otwierasz prawym Shiftem.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- WERSJE -->
+  <section id="wersje">
+    <div class="wrap reveal">
+      <div class="head">
+        <h2>Najnowsze wersje gry</h2>
+        <p>Jeden klient na wszystkie obsługiwane wersje — launcher sam dobiera właściwy plik.</p>
+      </div>
+      <div class="versions">
+        <div>
+          <div class="range">1.21.4 – 26.3</div>
+          <div class="sub">Fabric · Java 21 / 25</div>
+          <ul class="tags"><li>Fabric</li><li>Polski interfejs</li><li>Auto-aktualizacje</li></ul>
+        </div>
+        <ul class="card vgrid">
+          <li>1.21.4</li>
+          <li>1.21.5</li>
+          <li>1.21.8<small>1.21.6 – 1.21.8</small></li>
+          <li>1.21.10<small>1.21.9 – 1.21.10</small></li>
+          <li>1.21.11</li>
+          <li>26.1<small>26.1.x</small></li>
+          <li>26.2</li>
+          <li>26.3</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap faq reveal">
+      <h2>Pytania</h2>
+      <div>
+        <details><summary>Czy Maze Client jest darmowy?</summary><p>Tak. Launcher i klient pobierasz za darmo z naszego Discorda.</p></details>
+        <details><summary>Czy muszę się logować?</summary><p>Nie. Na stronie nie ma żadnych kont. W launcherze możesz zalogować się kontem Microsoft (gra online na serwerach premium, skin, znajomi) albo kliknąć „Kontynuuj jako gość” i grać bez logowania.</p></details>
+        <details><summary>Gdzie pobrać launcher?</summary><p>Tylko na oficjalnym Discordzie: <a class="link" href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>. Nie pobieraj plików z innych źródeł.</p></details>
+        <details><summary>Jakie wersje Minecrafta są obsługiwane?</summary><p>Od 1.21.4 do 26.3 — pełna lista jest wyżej w sekcji Wersje.</p></details>
+        <details><summary>Jak otworzyć menu klienta w grze?</summary><p>Naciśnij prawy Shift. Tam włączasz moduły i ustawiasz HUD.</p></details>
+        <details><summary>Gdzie zgłosić błąd albo zaproponować funkcję?</summary><p>Na Discordzie — mamy tam kanały do zgłoszeń i propozycji.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap reveal">
+      <div class="card cta">
+        <h2>Twoja gra.<br>Twoje zasady.</h2>
+        <div>
+          <p>Dołącz na Discorda, pobierz launcher i zacznij grać na Maze Client już teraz.</p>
+          <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener" class="btn btn-main">Dołącz na Discord</a>
+          <small>discord.gg/mazeclient</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="#" class="brand"><img src="logo.png" alt="" width="34" height="34">Maze Client</a>
+        <p>Darmowy klient PvP do Minecrafta. Launcher znajdziesz na naszym Discordzie.</p>
+      </div>
+      <div>
+        <h4>Klient</h4>
+        <ul><li><a href="#funkcje">Funkcje</a></li><li><a href="#logowanie">Logowanie</a></li><li><a href="#start">Jak zacząć</a></li><li><a href="#faq">FAQ</a></li><li><a href="#regulamin">Regulamin</a></li></ul>
+      </div>
+      <div>
+        <h4>Społeczność</h4>
+        <ul><li><a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">Discord</a></li><li><a href="https://www.tiktok.com/@kjega16" target="_blank" rel="noopener">TikTok</a></li><li><a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">Pobierz launcher</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© <span id="year">2026</span> Maze Client. Wszelkie prawa zastrzeżone.</span>
+      <span><a class="link" href="#regulamin">Regulamin</a> · Maze Client nie jest powiązany z Mojang AB ani Microsoft.</span>
+    </div>
+  </div>
+</footer>
+</div>
+
+<!-- ===== REGULAMIN ===== -->
+<div class="lp" id="regulamin" role="dialog" aria-modal="true" aria-labelledby="lpTitle" aria-hidden="true">
+  <div class="lp-bar">
+    <div class="wrap bar">
+      <span class="brand"><img src="logo.png" alt="" width="34" height="34">Maze Client</span>
+      <button class="btn btn-line btn-sm lp-close" id="lpClose" aria-label="Zamknij regulamin i wróć na stronę główną"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Strona główna</button>
+    </div>
+  </div>
+
+  <div class="wrap lp-head">
+    <h2 id="lpTitle">Regulamin</h2>
+    <p>Zasady korzystania z Maze Client, launchera i naszego serwera Discord. Korzystając z klienta, akceptujesz poniższe zasady.</p>
+    <div class="lp-meta"><span>Obowiązuje od: <b>3 grudnia 2026</b></span><span>Wersja: <b>1.0</b></span></div>
+  </div>
+
+  <div class="wrap lp-layout">
+    <aside class="lp-toc" id="lpToc">
+      <div class="lbl">Spis treści</div>
+      <button data-to="r1"><i>01</i>Postanowienia ogólne</button>
+      <button data-to="r2"><i>02</i>Definicje</button>
+      <button data-to="r3"><i>03</i>Pobieranie i instalacja</button>
+      <button data-to="r4"><i>04</i>Konto i logowanie</button>
+      <button data-to="r5"><i>05</i>Zasady korzystania</button>
+      <button data-to="r6"><i>06</i>Zakazane działania</button>
+      <button data-to="r7"><i>07</i>Serwery gry</button>
+      <button data-to="r8"><i>08</i>Discord</button>
+      <button data-to="r9"><i>09</i>Dane i prywatność</button>
+      <button data-to="r10"><i>10</i>Odpowiedzialność</button>
+      <button data-to="r11"><i>11</i>Prawa autorskie</button>
+      <button data-to="r12"><i>12</i>Blokady</button>
+      <button data-to="r13"><i>13</i>Zmiany regulaminu</button>
+      <button data-to="r14"><i>14</i>Kontakt</button>
+    </aside>
+
+    <article class="lp-art">
+      <div class="lp-sum">
+        <h3>W skrócie</h3>
+        <ul>
+          <li>Maze Client jest darmowy. Pobierasz go tylko z oficjalnego Discorda.</li>
+          <li>Na stronie nie ma kont. Logowanie Microsoft w launcherze jest opcjonalne — możesz grać jako gość.</li>
+          <li>Nie sprzedajemy, nie udostępniamy i nie przerabiamy klienta bez naszej zgody.</li>
+          <li>Przestrzegasz zasad serwerów, na których grasz — za to odpowiadasz Ty.</li>
+          <li>Klient udostępniamy „tak jak jest” i nie jest powiązany z Mojang ani Microsoft.</li>
+        </ul>
+      </div>
+
+      <section id="r1"><h3><span class="n">01</span>Postanowienia ogólne</h3><ol>
+        <li><span>Regulamin określa zasady korzystania z Maze Client, launchera Maze Client, tej strony internetowej oraz serwera Discord <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>.</span></li>
+        <li>Pobranie, zainstalowanie lub uruchomienie klienta oznacza akceptację regulaminu. Jeśli się z nim nie zgadzasz, nie korzystaj z klienta.</li>
+        <li>Maze Client jest projektem niezależnym. Nie jest oficjalnym produktem Minecraft i nie jest zatwierdzony ani powiązany z Mojang AB ani Microsoft.</li>
+        <li>Korzystanie z Maze Client jest bezpłatne.</li>
+      </ol></section>
+
+      <section id="r2"><h3><span class="n">02</span>Definicje</h3><ol>
+        <li><span><b>Klient</b> — modyfikacja Minecrafta „Maze Client” wraz z jej funkcjami (HUD, wizuale, moduły).</span></li>
+        <li><span><b>Launcher</b> — program, który instaluje grę, klienta i aktualizacje oraz uruchamia Minecrafta.</span></li>
+        <li><span><b>Twórcy</b> — zespół, który tworzy i rozwija Maze Client.</span></li>
+        <li><span><b>Użytkownik</b> — każda osoba, która pobiera lub używa Klienta albo Launchera.</span></li>
+        <li><span><b>Discord</b> — oficjalny serwer Discord Maze Client.</span></li>
+      </ol></section>
+
+      <section id="r3"><h3><span class="n">03</span>Pobieranie i instalacja</h3><ol>
+        <li>Jedynym oficjalnym źródłem Launchera jest nasz Discord. Pliki z innych miejsc mogą być podrobione lub zawierać złośliwe oprogramowanie — nie odpowiadamy za nie.</li>
+        <li>Launcher sam pobiera grę, mod loader (Fabric) i właściwą wersję Klienta oraz instaluje aktualizacje.</li>
+        <li>Do gry na serwerach wymagających konta premium potrzebujesz legalnej kopii Minecraft: Java Edition.</li>
+        <li>Instalujesz Klienta na własnym komputerze i na własną odpowiedzialność. Przed instalacją warto zrobić kopię ważnych światów.</li>
+      </ol></section>
+
+      <section id="r4"><h3><span class="n">04</span>Konto i logowanie</h3><ol>
+        <li>Strona internetowa nie wymaga zakładania konta ani logowania.</li>
+        <li>W Launcherze możesz zalogować się kontem Microsoft. Logowanie odbywa się w oknie Microsoftu — Launcher nie widzi i nie zapisuje Twojego hasła.</li>
+        <li><span>Logowanie jest <b>opcjonalne</b>. Możesz wybrać „Kontynuuj jako gość” i korzystać z Klienta bez konta. Niektóre funkcje (np. gra na serwerach premium, Twój skin, znajomi) mogą wymagać zalogowania.</span></li>
+        <li>Nigdy nie prosimy o hasło do konta Microsoft ani Discord — ani na Discordzie, ani w wiadomościach prywatnych. Osoba, która o nie prosi, nie jest z naszego zespołu.</li>
+        <li>Za bezpieczeństwo swojego konta odpowiadasz Ty. Nie udostępniaj nikomu danych logowania.</li>
+      </ol></section>
+
+      <section id="r5"><h3><span class="n">05</span>Zasady korzystania</h3><ol>
+        <li>Klienta możesz używać do prywatnej, niekomercyjnej gry.</li>
+        <li>Możesz nagrywać i publikować filmy, streamy i zrzuty ekranu z Klientem, także zarabiając na nich. Będzie nam miło, jeśli oznaczysz Maze Client.</li>
+        <li>Zgłaszaj błędy i propozycje na Discordzie. Możemy wykorzystać Twoje propozycje w kolejnych wersjach bez wynagrodzenia.</li>
+      </ol></section>
+
+      <section id="r6"><h3><span class="n">06</span>Zakazane działania</h3><ol>
+        <li><div>Zabronione jest:
+          <ul class="sub">
+            <li>sprzedawanie, wynajmowanie lub udostępnianie Klienta i Launchera poza naszym Discordem,</li>
+            <li>dekompilowanie, przerabianie i publikowanie zmienionych wersji bez zgody Twórców,</li>
+            <li>podszywanie się pod Maze Client lub Twórców (np. fałszywe strony, konta, „wersje premium”),</li>
+            <li>dołączanie do Klienta złośliwego kodu i rozsyłanie go innym,</li>
+            <li>używanie Klienta do łamania prawa albo do szkodzenia innym graczom i serwerom.</li>
+          </ul></div>
+        </li>
+        <li>Złamanie tych zasad może skończyć się blokadą (punkt 12) i zgłoszeniem odpowiednim służbom, jeśli doszło do przestępstwa.</li>
+      </ol></section>
+
+      <section id="r7"><h3><span class="n">07</span>Serwery gry</h3><ol>
+        <li>Każdy serwer Minecraft ma własny regulamin. Przed grą sprawdź, czy dopuszcza modyfikacje klienta, których używasz.</li>
+        <li>Za ewentualne bany i kary na serwerach odpowiadasz Ty. Twórcy nie mają wpływu na decyzje administracji serwerów i nie odpowiadają za nie.</li>
+        <li>Jeśli serwer zakazuje danej funkcji, wyłącz ją w menu Klienta (prawy Shift).</li>
+      </ol></section>
+
+      <section id="r8"><h3><span class="n">08</span>Discord</h3><ol>
+        <li><span>Na Discordzie obowiązują <a href="https://discord.com/terms" target="_blank" rel="noopener">Warunki korzystania z Discorda</a> oraz zasady opisane na kanale z regulaminem serwera.</span></li>
+        <li>Szanuj innych: bez obrażania, spamu, reklam bez zgody, treści NSFW i udostępniania cudzych danych.</li>
+        <li>Pomoc techniczną uzyskasz na kanałach do tego przeznaczonych. Administracja może usuwać wiadomości i wyrzucać osoby, które łamią zasady.</li>
+      </ol></section>
+
+      <section id="r9"><h3><span class="n">09</span>Dane i prywatność</h3><ol>
+        <li>Strona internetowa nie ma kont i nie zbiera danych osobowych przez formularze.</li>
+        <li>Launcher i Klient mogą przetwarzać dane potrzebne do działania, np. nick i identyfikator konta Minecraft, wersję gry, informację, że grasz na Maze Client (znaczek Maze przy nicku, liczba graczy online) oraz dane potrzebne do aktualizacji.</li>
+        <li>Pokazywanie innym graczom, że używasz Maze Client, możesz wyłączyć w ustawieniach modułu „Znaczek Maze”.</li>
+        <li>Logowanie Microsoft obsługuje Microsoft. Launcher przechowuje tylko tokeny potrzebne do uruchomienia gry — na Twoim komputerze — i nie zna Twojego hasła.</li>
+        <li>Nie sprzedajemy Twoich danych. W sprawie swoich danych możesz napisać do nas na Discordzie.</li>
+      </ol></section>
+
+      <section id="r10"><h3><span class="n">10</span>Odpowiedzialność</h3><ol>
+        <li>Klient i Launcher są udostępniane „tak jak są”, bez gwarancji, że będą działać bez błędów i przerw.</li>
+        <li>W granicach dozwolonych przez prawo Twórcy nie odpowiadają za utratę danych, zapisów świata, kont, bany na serwerach ani inne szkody wynikające z korzystania z Klienta.</li>
+        <li>Możemy w każdej chwili zmieniać, dodawać i usuwać funkcje albo zakończyć rozwój projektu.</li>
+        <li>Nic w regulaminie nie ogranicza praw, które przysługują Ci z mocy obowiązującego prawa.</li>
+      </ol></section>
+
+      <section id="r11"><h3><span class="n">11</span>Prawa autorskie</h3><ol>
+        <li>Nazwa Maze Client, logo, kod Klienta i Launchera oraz wygląd strony należą do Twórców.</li>
+        <li>Minecraft jest znakiem towarowym Mojang AB. Wszystkie inne znaki należą do ich właścicieli.</li>
+        <li><span>Korzystając z Klienta, przestrzegasz także <a href="https://www.minecraft.net/eula" target="_blank" rel="noopener">EULA Minecrafta</a>.</span></li>
+      </ol></section>
+
+      <section id="r12"><h3><span class="n">12</span>Blokady</h3><ol>
+        <li>Za łamanie regulaminu możemy zablokować dostęp do Discorda, funkcji online Klienta lub aktualizacji.</li>
+        <li>Od blokady możesz się odwołać, pisząc do administracji na Discordzie.</li>
+      </ol></section>
+
+      <section id="r13"><h3><span class="n">13</span>Zmiany regulaminu</h3><ol>
+        <li>Możemy zmieniać regulamin. Nowa wersja pojawi się na tej stronie z nową datą, a o ważnych zmianach poinformujemy na Discordzie.</li>
+        <li>Dalsze korzystanie z Klienta po zmianie oznacza akceptację nowej wersji.</li>
+      </ol></section>
+
+      <section id="r14"><h3><span class="n">14</span>Kontakt</h3><ol>
+        <li><span>Pytania, zgłoszenia i odwołania wysyłaj na naszym Discordzie: <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>.</span></li>
+      </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const page = $('page'), lp = $('regulamin');
+  const idle = () => document.hidden || lp.classList.contains('open');
+  $('year').textContent = new Date().getFullYear();
+
+  /* menu mobilne */
+  const menuBtn = $('menuBtn'), links = $('navLinks'), navAs = [...links.children];
+  const setMenu = open => { links.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); };
+  menuBtn.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+  links.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+
+  /* podświetlenie bieżącej sekcji w menu */
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    const a = navAs.find(a => a.hash === '#' + e.target.id);
+    if (a) a.classList.toggle('active', e.isIntersecting);
+  }), { rootMargin: '-40% 0px -60% 0px' });
+  document.querySelectorAll('main > section[id]').forEach(s => spy.observe(s));
+
+  /* delikatne wejście sekcji */
+  if (!reduce) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(el => {
+      if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); io.observe(el); }
+    });
+  }
+
+  /* zmieniające się słowo w nagłówku: litery podmieniają się spokojnie od lewej */
+  const word = $('word'), words = ['płynniej', 'lepiej', 'szybciej', 'czyściej'], abc = 'aceimnorsuwyz';
+  let wi = 0;
+  const swap = to => {
+    let i = 0;
+    const from = word.textContent, len = Math.max(from.length, to.length);
+    const t = setInterval(() => {
+      i++;
+      word.textContent = to.slice(0, i) + (i < to.length ? abc[Math.random() * abc.length | 0] : '') + from.slice(i + 1);
+      if (i >= len) { clearInterval(t); word.textContent = to; }
+    }, 55);
+  };
+  if (!reduce) setInterval(() => {
+    if (idle() || scrollY > innerHeight) return;
+    wi = (wi + 1) % words.length; swap(words[wi]);
+  }, 4500);
+
+  /* podgląd HUD-a: klawisze, FPS, CPS, combo, życie przeciwnika */
+  const hud = $('hud');
+  if (!reduce) {
+    const key = k => hud.querySelector(`[data-k="${k}"]`);
+    const every = (ms, fn) => setInterval(() => { if (hud.classList.contains('on') && !idle()) fn(); }, ms);
+    let hp = 20, combo = 0;
+    new IntersectionObserver(([e]) => hud.classList.toggle('on', e.isIntersecting)).observe(hud);
+    key('w').classList.add('on');
+    every(500, () => { $('hFps').textContent = (228 + Math.random() * 30 | 0) + ' FPS'; });
+    every(320, () => {
+      ['a', 'd'].forEach(k => key(k).classList.toggle('on', Math.random() < .35));
+      key('space').classList.toggle('on', Math.random() < .2);
+    });
+    every(700, () => {
+      $('hCps').textContent = `${7 + Math.random() * 6 | 0} | ${Math.random() * 4 | 0} CPS`;
+      if (Math.random() < .55) {
+        hp -= 1 + Math.random() * 2.5; combo++;
+        const face = $('hHead');
+        face.classList.remove('hit'); void face.offsetWidth; face.classList.add('hit');
+        $('hCross').classList.add('on'); setTimeout(() => $('hCross').classList.remove('on'), 200);
+        $('hReach').textContent = (2.4 + Math.random() * .6).toFixed(2) + ' bl.';
+      } else combo = 0;
+      if (hp <= 0) { hp = 20; combo = 0; }
+      $('hCombo').textContent = 'Combo: ' + combo;
+      const pct = hp / 20 * 100, bar = $('hHp');
+      bar.style.width = pct + '%';
+      bar.style.background = pct > 50 ? '#7ce38b' : pct > 25 ? '#ffd84d' : '#ff5a5a';
+    });
+  }
+
+  /* filmy: klik = start z dźwiękiem, jeden film naraz */
+  const players = [...document.querySelectorAll('.player')];
+  const pauseAll = except => players.forEach(p => { if (p !== except) p.querySelector('video').pause(); });
+  players.forEach(p => {
+    const v = p.querySelector('video');
+    const setPlaying = on => { p.classList.toggle('playing', on); v.controls = on; };
+    v.addEventListener('error', () => p.classList.add('err'));
+    v.addEventListener('play', () => pauseAll(p));
+    v.addEventListener('ended', () => { setPlaying(false); v.load(); });
+    p.querySelector('.play').addEventListener('click', () => {
+      setPlaying(true);
+      v.focus({ preventScroll: true });
+      v.play().catch(err => { if (err.name !== 'AbortError') setPlaying(false); });
+    });
+  });
+
+  /* regulamin: panel w tym samym pliku, adres #regulamin */
+  const lpSecs = [...lp.querySelectorAll('.lp-art section')], lpBtns = [...lp.querySelectorAll('.lp-toc button')];
+  let lastFocus = null;
+  const markToc = () => {
+    let cur = lpSecs[0].id;
+    lpSecs.forEach(s => { if (s.getBoundingClientRect().top < 220) cur = s.id; });
+    if (lp.scrollTop + lp.clientHeight >= lp.scrollHeight - 4) cur = lpSecs[lpSecs.length - 1].id;
+    lpBtns.forEach(b => b.classList.toggle('active', b.dataset.to === cur));
+  };
+  const syncLp = () => {
+    const open = location.hash === '#regulamin';
+    if (open === lp.classList.contains('open')) return;
+    if (open) lastFocus = document.activeElement;
+    lp.classList.toggle('open', open);
+    lp.setAttribute('aria-hidden', !open);
+    page.inert = open;
+    document.body.classList.toggle('lp-open', open);
+    if (open) { setMenu(false); pauseAll(); lp.scrollTop = 0; markToc(); $('lpClose').focus({ preventScroll: true }); }
+    else if (lastFocus) lastFocus.focus({ preventScroll: true });
+  };
+  const closeLp = () => {
+    if (history.state && history.state.lp) history.back();
+    else { history.replaceState(null, '', location.pathname + location.search); syncLp(); }
+  };
+  document.querySelectorAll('a[href="#regulamin"]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); history.pushState({ lp: 1 }, '', '#regulamin'); syncLp();
+  }));
+  $('lpClose').addEventListener('click', closeLp);
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (lp.classList.contains('open')) closeLp();
+    else if (links.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+  });
+  addEventListener('hashchange', syncLp); addEventListener('popstate', syncLp); syncLp();
+  lpBtns.forEach(b => b.addEventListener('click', () => {
+    lp.scrollTo({ top: $(b.dataset.to).getBoundingClientRect().top + lp.scrollTop - 96, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  lp.addEventListener('scroll', markToc, { passive: true });
+})();
+</script>
+</body>
+</html>
