@@ -2,6 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HVaE5JX6IIpBx6L+8R5tv4x/QLsr15S+00WjDsEwdfo=' 'sha256-wY+WTpAAZw0nqE/jdI4K2Jzaj5wVoVdHgkDK56AlDI0='; style-src 'sha256-Q6b24Fy///s344GJNIsHKiLsCa6GHN0wrke8fXan42M=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maze Client</title>
 <meta name="description" content="Maze Client – darmowy klient PvP do Minecrafta 1.21.4–26.3. Bez konta na stronie, launcher na Discordzie.">
@@ -10,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js');</script>
+<script>if (self !== top) { document.documentElement.hidden = true; try { top.location = self.location.href; } catch (e) {} }</script>
 <style>
   :root {
     color-scheme: dark;
@@ -32,6 +34,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; scroll-padding-top: 20px; }
   body { background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  html[hidden] { display: none; }
   body.lp-open { overflow: hidden; }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -284,7 +287,7 @@
 <body>
 
 <div id="page">
-<div class="topbar">Launcher Maze Client jest dostępny tylko na naszym Discordzie — <a class="link" href="https://discord.gg/mazeclient" target="_blank" rel="noopener">dołącz tutaj</a></div>
+<div class="topbar">Launcher Maze Client jest dostępny tylko na naszym Discordzie — <a class="link" href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer">dołącz tutaj</a></div>
 
 <nav aria-label="Główna">
   <div class="wrap bar">
@@ -296,7 +299,7 @@
       <a href="#wersje">Wersje</a>
       <a href="#faq">FAQ</a>
     </div>
-    <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener" class="btn btn-main btn-sm">Pobierz</a>
+    <a href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer" class="btn btn-main btn-sm">Pobierz</a>
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 17h18"/></svg>
     </button>
@@ -309,7 +312,7 @@
     <h1 aria-label="Graj płynniej z Maze Client"><span aria-hidden="true">Graj <span id="word">płynniej</span><br>z Maze Client</span></h1>
     <p class="lead">Klient PvP do Minecrafta z własnym <span class="nb">HUD-em</span>, celownikiem, zoomem, free lookiem i wizualami. Bierzesz launcher z Discorda i grasz — możesz zalogować się kontem Microsoft albo wejść jako gość.</p>
     <div class="hero-cta">
-      <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener" class="btn btn-main">
+      <a href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer" class="btn btn-main">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.85a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.520.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.870-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.550-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.160-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
         Pobierz launcher z Discorda
       </a>
@@ -456,7 +459,7 @@
         <p>Cała instalacja zajmuje kilka minut. Nie musisz ręcznie wrzucać modów ani instalować Fabrica.</p>
       </div>
       <ol class="steps">
-        <li><h3>Dołącz na Discord</h3><p>Wejdź na <a class="link" href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>.</p></li>
+        <li><h3>Dołącz na Discord</h3><p>Wejdź na <a class="link" href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer">discord.gg/MDJBVGZgEn</a>.</p></li>
         <li><h3>Pobierz launcher</h3><p>Znajdziesz go na kanale z pobieraniem na serwerze.</p></li>
         <li><h3>Konto albo gość</h3><p>Zaloguj się przez Microsoft albo kliknij „Kontynuuj jako gość”.</p></li>
         <li><h3>Graj</h3><p>Wybierz wersję i kliknij Graj. Menu klienta otwierasz prawym Shiftem.</p></li>
@@ -498,7 +501,7 @@
       <div>
         <details><summary>Czy Maze Client jest darmowy?</summary><p>Tak. Launcher i klient pobierasz za darmo z naszego Discorda.</p></details>
         <details><summary>Czy muszę się logować?</summary><p>Nie. Na stronie nie ma żadnych kont. W launcherze możesz zalogować się kontem Microsoft (gra online na serwerach premium, skin, znajomi) albo kliknąć „Kontynuuj jako gość” i grać bez logowania.</p></details>
-        <details><summary>Gdzie pobrać launcher?</summary><p>Tylko na oficjalnym Discordzie: <a class="link" href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>. Nie pobieraj plików z innych źródeł.</p></details>
+        <details><summary>Gdzie pobrać launcher?</summary><p>Tylko na oficjalnym Discordzie: <a class="link" href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer">discord.gg/MDJBVGZgEn</a>. Nie pobieraj plików z innych źródeł.</p></details>
         <details><summary>Jakie wersje Minecrafta są obsługiwane?</summary><p>Od 1.21.4 do 26.3 — pełna lista jest wyżej w sekcji Wersje.</p></details>
         <details><summary>Jak otworzyć menu klienta w grze?</summary><p>Naciśnij prawy Shift. Tam włączasz moduły i ustawiasz HUD.</p></details>
         <details><summary>Gdzie zgłosić błąd albo zaproponować funkcję?</summary><p>Na Discordzie — mamy tam kanały do zgłoszeń i propozycji.</p></details>
@@ -512,8 +515,8 @@
         <h2>Twoja gra.<br>Twoje zasady.</h2>
         <div>
           <p>Dołącz na Discorda, pobierz launcher i zacznij grać na Maze Client już teraz.</p>
-          <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener" class="btn btn-main">Dołącz na Discord</a>
-          <small>discord.gg/mazeclient</small>
+          <a href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer" class="btn btn-main">Dołącz na Discord</a>
+          <small>discord.gg/MDJBVGZgEn</small>
         </div>
       </div>
     </div>
@@ -533,7 +536,7 @@
       </div>
       <div>
         <h4>Społeczność</h4>
-        <ul><li><a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">Discord</a></li><li><a href="https://www.tiktok.com/@kjega16" target="_blank" rel="noopener">TikTok</a></li><li><a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">Pobierz launcher</a></li></ul>
+        <ul><li><a href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@kjega16" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer">Pobierz launcher</a></li></ul>
       </div>
     </div>
     <div class="legal">
@@ -591,7 +594,7 @@
       </div>
 
       <section id="r1"><h3><span class="n">01</span>Postanowienia ogólne</h3><ol>
-        <li><span>Regulamin określa zasady korzystania z Maze Client, launchera Maze Client, tej strony internetowej oraz serwera Discord <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>.</span></li>
+        <li><span>Regulamin określa zasady korzystania z Maze Client, launchera Maze Client, tej strony internetowej oraz serwera Discord <a href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer">discord.gg/MDJBVGZgEn</a>.</span></li>
         <li>Pobranie, zainstalowanie lub uruchomienie klienta oznacza akceptację regulaminu. Jeśli się z nim nie zgadzasz, nie korzystaj z klienta.</li>
         <li>Maze Client jest projektem niezależnym. Nie jest oficjalnym produktem Minecraft i nie jest zatwierdzony ani powiązany z Mojang AB ani Microsoft.</li>
         <li>Korzystanie z Maze Client jest bezpłatne.</li>
@@ -646,7 +649,7 @@
       </ol></section>
 
       <section id="r8"><h3><span class="n">08</span>Discord</h3><ol>
-        <li><span>Na Discordzie obowiązują <a href="https://discord.com/terms" target="_blank" rel="noopener">Warunki korzystania z Discorda</a> oraz zasady opisane na kanale z regulaminem serwera.</span></li>
+        <li><span>Na Discordzie obowiązują <a href="https://discord.com/terms" target="_blank" rel="noopener noreferrer">Warunki korzystania z Discorda</a> oraz zasady opisane na kanale z regulaminem serwera.</span></li>
         <li>Szanuj innych: bez obrażania, spamu, reklam bez zgody, treści NSFW i udostępniania cudzych danych.</li>
         <li>Pomoc techniczną uzyskasz na kanałach do tego przeznaczonych. Administracja może usuwać wiadomości i wyrzucać osoby, które łamią zasady.</li>
       </ol></section>
@@ -669,7 +672,7 @@
       <section id="r11"><h3><span class="n">11</span>Prawa autorskie</h3><ol>
         <li>Nazwa Maze Client, logo, kod Klienta i Launchera oraz wygląd strony należą do Twórców.</li>
         <li>Minecraft jest znakiem towarowym Mojang AB. Wszystkie inne znaki należą do ich właścicieli.</li>
-        <li><span>Korzystając z Klienta, przestrzegasz także <a href="https://www.minecraft.net/eula" target="_blank" rel="noopener">EULA Minecrafta</a>.</span></li>
+        <li><span>Korzystając z Klienta, przestrzegasz także <a href="https://www.minecraft.net/eula" target="_blank" rel="noopener noreferrer">EULA Minecrafta</a>.</span></li>
       </ol></section>
 
       <section id="r12"><h3><span class="n">12</span>Blokady</h3><ol>
@@ -683,7 +686,7 @@
       </ol></section>
 
       <section id="r14"><h3><span class="n">14</span>Kontakt</h3><ol>
-        <li><span>Pytania, zgłoszenia i odwołania wysyłaj na naszym Discordzie: <a href="https://discord.gg/mazeclient" target="_blank" rel="noopener">discord.gg/mazeclient</a>.</span></li>
+        <li><span>Pytania, zgłoszenia i odwołania wysyłaj na naszym Discordzie: <a href="https://discord.gg/MDJBVGZgEn" target="_blank" rel="noopener noreferrer">discord.gg/MDJBVGZgEn</a>.</span></li>
       </ol>
       </section>
     </article>
