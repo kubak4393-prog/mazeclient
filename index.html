@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HVaE5JX6IIpBx6L+8R5tv4x/QLsr15S+00WjDsEwdfo=' 'sha256-wY+WTpAAZw0nqE/jdI4K2Jzaj5wVoVdHgkDK56AlDI0='; style-src 'sha256-Q6b24Fy///s344GJNIsHKiLsCa6GHN0wrke8fXan42M=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HVaE5JX6IIpBx6L+8R5tv4x/QLsr15S+00WjDsEwdfo=' 'sha256-2RbHuC1vdRf5xEv5ACWtlkL5wX+RjmScwpa0RvKzSKI='; style-src 'sha256-Q6b24Fy///s344GJNIsHKiLsCa6GHN0wrke8fXan42M=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://kuba.goatcounter.com; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maze Client</title>
@@ -559,7 +559,7 @@
   <div class="wrap lp-head">
     <h2 id="lpTitle">Regulamin</h2>
     <p>Zasady korzystania z Maze Client, launchera i naszego serwera Discord. Korzystając z klienta, akceptujesz poniższe zasady.</p>
-    <div class="lp-meta"><span>Obowiązuje od: <b>3 grudnia 2026</b></span><span>Wersja: <b>1.0</b></span></div>
+    <div class="lp-meta"><span>Obowiązuje od: <b>28 grudnia 2026</b></span><span>Wersja: <b>1.1</b></span></div>
   </div>
 
   <div class="wrap lp-layout">
@@ -656,6 +656,7 @@
 
       <section id="r9"><h3><span class="n">09</span>Dane i prywatność</h3><ol>
         <li>Strona internetowa nie ma kont i nie zbiera danych osobowych przez formularze.</li>
+        <li><span>Odwiedziny strony liczymy za pomocą usługi <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter</a>, bez ciasteczek. Widzimy zbiorcze statystyki: liczbę wejść, kraj i region, stronę, z której ktoś przyszedł, przeglądarkę, system i rozmiar ekranu.</span></li>
         <li>Launcher i Klient mogą przetwarzać dane potrzebne do działania, np. nick i identyfikator konta Minecraft, wersję gry, informację, że grasz na Maze Client (znaczek Maze przy nicku, liczba graczy online) oraz dane potrzebne do aktualizacji.</li>
         <li>Pokazywanie innym graczom, że używasz Maze Client, możesz wyłączyć w ustawieniach modułu „Znaczek Maze”.</li>
         <li>Logowanie Microsoft obsługuje Microsoft. Launcher przechowuje tylko tokeny potrzebne do uruchomienia gry — na Twoim komputerze — i nie zna Twojego hasła.</li>
@@ -825,6 +826,15 @@
     lp.scrollTo({ top: $(b.dataset.to).getBoundingClientRect().top + lp.scrollTop - 96, behavior: reduce ? 'auto' : 'smooth' });
   }));
   lp.addEventListener('scroll', markToc, { passive: true });
+
+  /* licznik odwiedzin (GoatCounter): bez ciasteczek, tylko na prawdziwej stronie */
+  if (location.hostname === 'mazeclient.pl' && self === top && !navigator.webdriver) {
+    const q = new URLSearchParams({ p: '/', t: document.title, s: [screen.width, screen.height, devicePixelRatio || 1], rnd: Math.random().toString(36).slice(2) });
+    try { const from = new URL(document.referrer); if (from.host !== location.host) q.set('r', from.origin); } catch (e) {}
+    const src = new URLSearchParams(location.search).get('utm_source');
+    if (src) q.set('q', '?utm_source=' + encodeURIComponent(src.slice(0, 40)));
+    new Image().src = 'https://kuba.goatcounter.com/count?' + q;
+  }
 })();
 </script>
 </body>
